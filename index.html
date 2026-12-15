@@ -1,0 +1,519 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KIq0Sb/OHF93v8WMiL4ju2fspUs5rCkZgBCc5T9CwI8='; style-src 'unsafe-inline'; connect-src 'none'; img-src data: blob:; form-action 'none'; object-src 'none'; base-uri 'none'"><title>Дневник мочеиспускания</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f0fa;color:#49345f;font:16px system-ui,sans-serif}main{max-width:650px;margin:auto;padding:16px}h1{font-size:25px;margin:8px 0}h2{font-size:19px}small{color:#695a79}button,input,select{font:inherit;border:1px solid #cbbbdc;border-radius:12px;padding:12px;background:white;color:#49345f;min-width:0}button{cursor:pointer;min-height:48px}button:focus-visible{outline:3px solid #77549d}.primary,.chosen{background:#77549d;color:white;border-color:#77549d}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.vol{grid-template-columns:repeat(3,minmax(0,1fr))}.panel{background:white;border-radius:18px;padding:15px;margin:12px 0}.wide{width:100%;margin:5px 0}.line{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid #eee5f4;padding:9px 0}.line span{overflow-wrap:anywhere}.line button{padding:6px;min-height:40px}label{display:block;margin:12px 0 5px}input,select{max-width:100%}table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:5px;border:1px solid #ddd;text-align:left;overflow-wrap:anywhere}svg{max-width:100%;height:auto}@media print{body{background:white;color:black}main{max-width:none;padding:0}#app{display:none}#report:not([hidden]){display:block!important}#report button{display:none}tr{break-inside:avoid}h2{break-after:avoid}@page{margin:12mm}}
+[hidden]{display:none!important}.sub{font-size:.91rem;color:#695a79;margin:.5rem 0}.warning{padding:.6rem .75rem;background:#fff8da;color:#56421b;border-radius:12px;margin:10px 0;font-size:.9rem}.label{margin:12px 0 5px;font-weight:650}.check{display:flex;gap:8px;align-items:flex-start}.check input{width:1.15rem;height:1.15rem;margin:.19rem 0 0;flex:0 0 auto;accent-color:#77549d}input,button,select{max-width:100%}input{width:100%}button[disabled]{opacity:.55;cursor:not-allowed}.line{justify-content:initial}.line>div{flex:1;min-width:0;overflow-wrap:anywhere}.line button{flex:none;width:2.55rem}.form-error{color:#7d263b;font-weight:650;font-size:.92rem}.form-error:empty{display:none}summary{cursor:pointer;margin:.45rem 0;min-height:1.5rem}.barrow{display:grid;grid-template-columns:3.5rem 1fr minmax(4rem,auto);align-items:center;gap:.45rem;font-size:.85rem;margin:.23rem 0}.barrow progress{width:100%;accent-color:#77549d}.privacy small{line-height:1.4}.panel table{margin:.7rem 0}.panel th{width:41%;font-weight:600}select{width:100%}.panel .event-table{table-layout:fixed;width:100%;border-collapse:collapse}.panel .event-table th,.event-table td{padding:.48rem .38rem;text-align:left;vertical-align:top}.panel .event-table th{width:auto}.panel .event-table th:first-child{width:23%;white-space:nowrap}.event-table thead{background:#ede3f7;color:#442f60}.event-table tbody tr:nth-child(even){background:#f8f4fc}.event-table td{overflow-wrap:anywhere}.event-table td small{display:block;margin:.15rem 0 0;color:#655476;line-height:1.3}.event-table .event-note{color:#655476}.event-table tr{break-inside:avoid}@media print{.report-actions{display:none}}
+</style></head><body><main>
+<section id="app">
+ <small>Личный дневник · без ФИО</small><h1>Дневник мочеиспускания</h1>
+ <p class="sub">Записывайте события по мере появления. Время ставится само, объём можно ввести вручную.</p>
+ <div class="panel privacy">
+  <label class="check"><input type="checkbox" id="remember" aria-describedby="saving-rules"><span>Хранить записи в этом браузере</span></label>
+  <small id="saving-rules"><strong>Перед первой записью поставьте галочку,</strong> если будете вести дневник несколько дней. Возвращайтесь по этой же ссылке в обычном Safari на том же телефоне. <strong>Без галочки записи пропадут при обновлении или закрытии вкладки.</strong></small>
+  <details><summary>Если записи не открылись</summary><small>Проверьте, что открыли ссылку в том же браузере, не в Telegram и не в приватном режиме. Очистка данных браузера удаляет записи. Дневник не отправляет записи врачу сам. В конце сохраните PDF и отправьте его сами. На общем телефоне лучше не включать хранение.</small></details>
+ </div>
+ <div id="warning" role="status" class="warning" hidden></div>
+ <div class="panel grid" id="new-event">
+  <button type="button" data-add="drink">🥛 Выпила</button><button type="button" data-add="void">💧 Мочеиспускание</button>
+  <button type="button" data-add="leak">Подтекание</button><button type="button" data-add="pad">Смена прокладки</button>
+  <button type="button" data-add="wake">☀ Окончательно проснулась</button><button type="button" data-add="sleep">☾ Заснула на основной сон</button>
+ </div>
+ <div id="editor" class="panel" hidden></div>
+ <div id="list"></div>
+ <button class="primary wide" type="button" id="reportBtn">Сформировать отчёт</button>
+ <button class="wide" type="button" id="wipeBtn">Удалить дневник</button>
+ <small>Чтобы врач мог оценить дневник, обычно записывают три дня подряд. Объём измеряют мерной ёмкостью.</small>
+</section>
+<section id="report" hidden>
+ <p><button type="button" id="backBtn">← К дневнику</button></p>
+ <h1>Дневник мочеиспускания</h1><small>Отчёт для врача · без ФИО</small>
+ <div class="panel" id="periodPanel"></div>
+ <div id="reportOutput"></div>
+ <div class="panel report-actions">
+  <button class="primary wide" type="button" id="savePdf">Сохранить PDF</button>
+  <button class="wide" type="button" id="sharePdf">Поделиться PDF</button>
+  <small id="pdfState" role="status">PDF создаётся на устройстве. Вы сами выбираете, кому его отправить.</small>
+ </div>
+</section>
+</main>
+<script>/* Exact window conventions and explicit uncertainty, no diagnosis. */
+const measured=r=>Number.isFinite(r.v)&&r.v>0;
+const sumVol=rows=>rows.reduce((sum,r)=>sum+(measured(r)?r.v:0),0);
+const compare=(a,b)=>a.t-b.t || String(a.id).localeCompare(String(b.id));
+function periodsFor(rows){
+ const wake=rows.filter(r=>r.type==="wake").sort(compare);
+ return wake.slice(0,-1).map((first,i)=>({first,last:wake[i+1],id:first.id+"~"+wake[i+1].id}));
+}
+function clinicalPeriod(rows,period){
+ const {first,last}=period;
+ const issue=(reason,extra={})=>({valid:false,reason,...extra});
+ const inside=rows.filter(r=>first.t<r.t&&r.t<last.t);
+ const sleeps=inside.filter(r=>r.type==="sleep");
+ if((last.t-first.t)/3600000<12||(last.t-first.t)/3600000>36)
+   return issue("Между подъёмами явно неполный или многодневный интервал. Нужны соседние подъёмы; это техническая проверка, не медицинский порог.");
+ if(last.t<=first.t || sleeps.length!==1)return issue("Нужна одна согласованная отметка начала основного сна между двумя последовательными подъёмами.");
+ const sleep=sleeps[0], nextWake=rows.filter(r=>r.type==="wake"&&r.t>last.t).sort(compare)[0];
+ const nextSleep=rows.filter(r=>r.type==="sleep"&&r.t>last.t).sort(compare)[0];
+ const terminalLimit=Math.min(nextWake?.t??Infinity,nextSleep?.t??Infinity);
+ const firstVoids=rows.filter(r=>r.type==="void"&&r.t>=first.t&&r.t<sleep.t).sort(compare);
+ const endVoids=rows.filter(r=>r.type==="void"&&r.t>=last.t&&r.t<terminalLimit).sort(compare);
+ const firstVoidsMarked=firstVoids.filter(r=>r.phase==="morning");
+ const endVoidsMarked=endVoids.filter(r=>r.phase==="morning");
+ if(firstVoidsMarked.length!==1||!endVoidsMarked.length||firstVoids[0]?.id!==firstVoidsMarked[0]?.id||endVoids[0]?.id!==endVoidsMarked[0]?.id)
+  return issue("После каждого подъёма отметьте первое утреннее мочеиспускание. Другие записи не могут предшествовать этому событию.");
+ const baseline=firstVoidsMarked[0], terminal=endVoidsMarked[0];
+ if(terminal.t<=last.t&&terminal.t===sleep.t)return issue("Уточните время сна и первого утреннего мочеиспускания.");
+ if(endVoidsMarked.length>1)return issue("После второго подъёма указано несколько первых утренних мочеиспусканий. Уточните отметки.");
+ const between=rows.filter(r=>r.type==="void"&&r.t>baseline.t&&r.t<=terminal.t);
+ if(between.some(r=>r.id!==terminal.id&&r.phase==="morning"))return issue("Между границами найдено лишнее утреннее мочеиспускание. Уточните отметки.");
+ if(rows.some(r=>r.type==="void"&&r.id!==baseline.id&&r.id!==terminal.id&&(r.t===baseline.t||r.t===terminal.t||r.t===sleep.t||r.t===last.t))||baseline.t===sleep.t)
+  return issue("Некоторые отметки совпадают по времени на границе сна или подъёма. Уточните последовательность.");
+ const night=between.filter(r=>r.t>sleep.t&&r.t<last.t);
+ const hasOther=night.some(r=>r.phase!=="nocturia");
+ const outside=between.some(r=>r.phase==="nocturia"&&(r.t<=sleep.t||r.t>=last.t));
+ const fullVolume=between.every(measured);
+ const nightVolFull=[...night,terminal].every(measured);
+ const nightContextOK=!hasOther&&!outside;
+ const fullSpanHours=(terminal.t-baseline.t)/3600000;
+ if(fullSpanHours<12||fullSpanHours>36)
+   return issue("Интервал между первыми утренними порциями слишком короткий или длинный для отчёта. Проверьте, что это два соседних дня. Это проверка полноты, не медицинский порог.");
+ const nVol=nightContextOK&&nightVolFull?sumVol([...night,terminal]):null;
+ const total=fullVolume?sumVol(between):null;
+ return {valid:true,relativeHours:fullSpanHours,baseline,terminal,sleep,between,night,
+  nocturia:nightContextOK?night.length:null, nVol, total,
+  npi:nightContextOK&&fullVolume&&nightVolFull&&total>0?nVol/total*100:null,
+  frequency:between.length,dayFrequency:nightContextOK?between.length-night.length:null,
+  warnings:[
+   ...(nightContextOK?[]:["Ночные отметки противоречат границам сна или не квалифицированы. Ноктурия, ночной объём и индекс не рассчитаны."]),
+   ...(fullVolume?[]:["Есть неизмеренные порции. Суммарный диурез и индекс не рассчитаны."]),
+   ...(Math.abs(fullSpanHours-24)>=0.1?["Интервал между первыми утренними порциями отличается от 24 часов; это показатели данного периода, не пересчёт на 24 часа."]:[])
+  ]
+ };
+}
+
+/* Browser-only JPEG-page PDF. Cyrillic is rendered locally on canvas. Nothing transmitted. */
+function diaryPDF(blocks){
+ const E=new TextEncoder(), W=1240,H=1754, margin=96;
+ const sheets=[];
+ let canvas, ctx, y;
+ function font(style,size){ctx.font=style+" "+size+"px system-ui, sans-serif";}
+ function blank(){
+  canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
+  ctx=canvas.getContext("2d",{alpha:false});
+  if(!ctx) throw Error("canvas");
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#eee6f8";ctx.fillRect(0,0,W,22);
+  y=100;
+ }
+ function done(){
+  ctx.strokeStyle="#cbbbdc";ctx.beginPath();ctx.moveTo(margin,H-85);ctx.lineTo(W-margin,H-85);ctx.stroke();
+  font("400",23);ctx.fillStyle="#655476";ctx.fillText("Дневник мочеиспускания · отчёт для врача",margin,H-45);
+  ctx.textAlign="right";ctx.fillText("Страница "+(sheets.length+1),W-margin,H-45);ctx.textAlign="left";
+  const d=canvas.toDataURL("image/jpeg",0.88).split(",")[1];sheets.push(Uint8Array.from(atob(d),c=>c.charCodeAt(0)));
+  canvas.width=1;canvas.height=1;
+ }
+ function wrap(text,max){
+  const out=[];
+  for(const para of String(text).split("\n")){
+   let line="";
+   for(const word of para.split(/\s+/u)){
+    if(!word)continue;
+    const composed=line ? line+" "+word : word;
+    if(ctx.measureText(composed).width<=max){line=composed;continue;}
+    if(line)out.push(line);
+    line="";
+    for(const ch of word){
+     if(line&&ctx.measureText(line+ch).width>max){out.push(line);line=ch;}
+     else line+=ch;
+    }
+   }
+   out.push(line);
+  }
+  return out;
+ }
+ function drawLog(block){
+  const widths=[170,440,W-2*margin-610], xs=[margin,margin+170,margin+610], bottom=H-112;
+  function header(continued){
+   if(continued){font("700",29);ctx.fillStyle="#54386a";ctx.fillText("Все записи · "+block.date+" (продолжение)",margin,y);y+=44;}
+   else{font("700",29);ctx.fillStyle="#54386a";ctx.fillText("Все записи · "+block.date,margin,y);y+=44;}
+   ctx.fillStyle="#ede3f7";ctx.fillRect(margin,y,W-2*margin,46);
+   font("700",25);ctx.fillStyle="#442f60";
+   block.headers.forEach((v,i)=>ctx.fillText(v,xs[i]+13,y+31));
+   y+=46;
+  }
+  if(y+158>bottom){done();blank();}
+  header(false);
+  for(const [i,row] of block.entries.entries()){
+   const values=row.drink||row.urine?[row.time,row.drink||"—",row.urine||"—"]:[row.time,row.note];
+   const w=values.length===2?[widths[0],widths[1]+widths[2]]:widths;
+   const notes=values.length===3?["",row.drink?row.note:"",row.urine?row.note:""]:["",""];
+   const cells=values.map((value,j)=>{
+    font("400",25);const main=wrap(value,w[j]-26);
+    font("400",21);return {main,note:notes[j]?wrap(notes[j],w[j]-26):[]};
+   });
+   const h=Math.max(...cells.map(c=>c.main.length*31+c.note.length*27))+16;
+   if(y+h>bottom){done();blank();header(true);}
+   if(i%2===1){ctx.fillStyle="#f8f4fc";ctx.fillRect(margin,y,W-2*margin,h);}
+   ctx.strokeStyle="#e5d8ef";ctx.beginPath();ctx.moveTo(margin,y+h);ctx.lineTo(W-margin,y+h);ctx.stroke();
+   for(const [j,c] of cells.entries()){
+    let yy=y+30;
+    font("400",25);ctx.fillStyle="#30283b";
+    for(const line of c.main){ctx.fillText(line,xs[j]+13,yy);yy+=31;}
+    font("400",21);ctx.fillStyle="#655476";
+    for(const line of c.note){ctx.fillText(line,xs[j]+13,yy-1);yy+=27;}
+   }
+   y+=h;
+  }
+  y+=30;
+ }
+ blank();
+ for(const block of blocks){
+  if(block.kind==="log"){drawLog(block);continue;}
+  if(block.kind==="bar"){
+   if(y>H-170){done();blank();}
+   font("400",24);ctx.fillStyle="#49345f";ctx.fillText(block.label,margin,y);
+   ctx.fillStyle="#eee6f8";ctx.fillRect(365,y-16,410,18);ctx.fillStyle="#77549d";
+   ctx.fillRect(365,y-16,Math.max(0,Math.min(410,410*block.value/block.max)),18);
+   ctx.fillStyle="#49345f";ctx.fillText(block.value+" мл",795,y);
+   y+=35;continue;
+  }
+  const style=block.kind==="title"?["700",44,59,"#38274a"]:block.kind==="heading"?["700",32,45,"#54386a"]:["400",25,34,"#30283b"];
+  font(style[0],style[1]);
+  const lines=wrap(block.text,W-2*margin);
+  if(block.kind==="heading"&&y>H-210){done();blank();}
+  for(const line of lines){
+   if(y>H-125){done();blank();}
+   font(style[0],style[1]);ctx.fillStyle=style[3];ctx.fillText(line,margin,y);y+=style[2];
+  }
+  y+=block.kind==="title"?15:8;
+ }
+ done();
+ const parts=[],offsets=[0];let len=0;
+ const push=data=>{const v=typeof data==="string"?E.encode(data):data;parts.push(v);len+=v.length;};
+ const obj=(id,...data)=>{offsets[id]=len;push(id+" 0 obj\n");for(const v of data)push(v);push("\nendobj\n");};
+ push("%PDF-1.4\n");push(new Uint8Array([37,226,227,207,211,10]));
+ obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+ obj(2,"<< /Type /Pages /Count "+sheets.length+" /Kids ["+sheets.map((_,i)=>(3+3*i)+" 0 R").join(" ")+"] >>");
+ for(let i=0;i<sheets.length;i++){
+  const id=3+3*i,img=sheets[i];
+  obj(id,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 "+(id+2)+" 0 R >> >> /Contents "+(id+1)+" 0 R >>");
+  const instructions="q\n595 0 0 842 0 0 cm\n/Im0 Do\nQ\n";
+  obj(id+1,"<< /Length "+E.encode(instructions).length+" >>\nstream\n",instructions,"endstream");
+  obj(id+2,"<< /Type /XObject /Subtype /Image /Width "+W+" /Height "+H+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+img.length+" >>\nstream\n",img,"\nendstream");
+ }
+ const cross=len;
+ push("xref\n0 "+offsets.length+"\n0000000000 65535 f \n");
+ for(let i=1;i<offsets.length;i++)push(String(offsets[i]).padStart(10,"0")+" 00000 n \n");
+ push("trailer\n<< /Size "+offsets.length+" /Root 1 0 R >>\nstartxref\n"+cross+"\n%%EOF\n");
+ return new Blob(parts,{type:"application/pdf"});
+}
+
+"use strict";
+const $=id=>document.getElementById(id), storeKey="kurilenko-bladder-diary-local-v4";
+const names={drink:"Жидкость", void:"Мочеиспускание", leak:"Подтекание", pad:"Смена прокладки",
+ wake:"Окончательное пробуждение",sleep:"Начало основного сна"};
+const urg=["Нет позыва","Слабый — можно отложить надолго","Умеренный — можно отложить ненадолго",
+ "Сильный — пришлось спешить","Не успела из-за позыва, подтекание"];
+const beverages=["Вода","Чай","Кофе","Сок","Другое"];
+const amounts=["Немного","Много","Не знаю"];
+const causes=["Позыв","Позыв и нагрузка","Кашель / чихание","Смех","Физическая нагрузка","Другое","Не знаю"];
+const phases={morning:"Первая порция после окончательного подъёма",
+ nocturia:"Помочилась во время основного сна; после снова спала или собиралась уснуть",
+ normal:"Обычное / перед сном", unclear:"Не уверена"};
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
+const button=(text, action, cls)=>{const n=el("button",text,cls);n.type="button";n.addEventListener("click",action);return n;};
+const fullDate=t=>new Date(t).toLocaleDateString("ru-RU");
+const time=t=>new Date(t).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+const stamp=t=>fullDate(t)+" "+time(t);
+const localISO=t=>{const d=new Date(t);return new Date(t-d.getTimezoneOffset()*60000).toISOString().slice(0,16);};
+const notice=text=>{$("warning").textContent=text;$("warning").hidden=!text;};
+let rows=[],draft=null,remember=false,savedVersion=0,windowChoice="",confirmed=new Set(),pdfBlocks=[],cachedPDF=null,pdfVersion=0;
+const volOK=n=>Number.isInteger(n)&&n>0&&n<=10000;
+function cleanRecord(r){
+ if(!r||typeof r.id!=="string"||!/^[A-Za-z0-9_-]{1,64}$/.test(r.id)||
+   !Object.hasOwn(names,r.type)||!Number.isSafeInteger(r.t)||r.t<0||r.t>Date.now()+300000)return null;
+ const v=volOK(r.v)?r.v:r.v==="unknown"?"unknown":null;
+ const u=Number.isInteger(r.u)&&r.u>=0&&r.u<=4?r.u:r.u==="unknown"?"unknown":null;
+ return {id:r.id,type:r.type,t:r.t,v,u,drink:beverages.includes(r.drink)?r.drink:"",
+   amount:amounts.includes(r.amount)?r.amount:"",cause:causes.includes(r.cause)?r.cause:"",
+   phase:Object.hasOwn(phases,r.phase)?r.phase:""};
+}
+function restore(){
+ try{
+  const raw=localStorage.getItem(storeKey);
+  if(!raw)return;
+  const packet=JSON.parse(raw);
+  if(packet?.format!==1||!Array.isArray(packet.rows)||packet.remember!==true)throw Error("format");
+  const clean=new Map();
+  for(const r of packet.rows){const valid=cleanRecord(r);if(valid)clean.set(valid.id,valid);}
+  rows=[...clean.values()];remember=true;savedVersion=packet.rev||0;$("remember").checked=true;
+  if(clean.size!==packet.rows.length)notice("Повреждённые записи пропущены. Сверьте полноту дневника.");
+ }catch(e){notice("Не удалось прочитать сохранённый дневник. Эта вкладка работает без записи в браузере.");}
+}
+function persist(){
+ if(!remember)return;
+ try{
+  const raw=localStorage.getItem(storeKey);
+  if((raw&&JSON.parse(raw).rev>savedVersion)||(!raw&&savedVersion>0)){notice("Журнал изменён в другой вкладке. Сохраните PDF и обновите страницу, чтобы не перезаписать записи.");return;}
+  const rev=Math.max(Date.now(),savedVersion+1);
+  localStorage.setItem(storeKey,JSON.stringify({format:1,remember:true,rev,rows}));
+  savedVersion=rev;
+ }catch(e){notice("Не удалось сохранить записи в браузере. Не закрывайте вкладку до выгрузки PDF.");}
+}
+function commit(){
+ cachedPDF=null;pdfVersion++;confirmed.clear();windowChoice="";persist();render();
+}
+function uid(){return globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function start(type,old=null){
+ if(old?.t!=null&&old.t>Date.now()+300000)return;
+ draft=old?{...old}:{id:uid(),type,t:Date.now(),v:null,u:null,drink:"",amount:"",cause:"",phase:""};
+ drawEditor();
+ $("editor").scrollIntoView({block:"nearest"});
+}
+function activate(id,txt){
+ const n=el("p",txt,"form-error");n.id=id;n.setAttribute("role","alert");return n;
+}
+function choices(field,caption,values,wide=false){
+ const section=el("div");section.append(el("p",caption,"label"));
+ const list=el("div",null,wide?"":"grid");
+ for(const [value,label] of values){
+  const b=button(label,()=>{
+   draft[field]=value;
+   if(field==="u"&&value===4&&draft.type==="void"&&!["Позыв","Позыв и нагрузка"].includes(draft.cause))draft.cause="Позыв";
+   drawEditor();},
+    (wide?"wide ":"")+(draft[field]===value?"chosen":""));
+  b.setAttribute("aria-pressed",String(draft[field]===value));list.append(b);
+ }
+ section.append(list);return section;
+}
+function drawEditor(){
+ const d=draft,node=$("editor");node.replaceChildren(el("h2",names[d.type]),el("small",stamp(d.t)));
+ if(d.type==="drink")node.append(choices("drink","Напиток",beverages.map(v=>[v,v])));
+ if(d.type==="drink"||d.type==="void"){
+  const vbox=choices("v","Объём, мл",[50,100,150,200,250,300,350,400,500].map(v=>[v,String(v)]));
+  vbox.querySelector(".grid").classList.add("vol");node.append(vbox);
+  const lab=el("label","Или точный объём, мл");lab.htmlFor="exact-volume";node.append(lab);
+  const inp=el("input",null,"wide");inp.id="exact-volume";inp.type="number";inp.inputMode="numeric";
+  inp.min="1";inp.max="10000";inp.step="1";inp.placeholder="Например, 135";inp.value=volOK(d.v)?d.v:"";
+  inp.addEventListener("input",()=>{d.v=inp.value===""?null:Number(inp.value);for(const b of vbox.querySelectorAll("button")){b.classList.remove("chosen");b.setAttribute("aria-pressed","false");}unknown.classList.remove("chosen");unknown.setAttribute("aria-pressed","false");});
+  const unknown=button("Не удалось измерить",()=>{d.v="unknown";drawEditor();},"wide "+(d.v==="unknown"?"chosen":""));
+  unknown.setAttribute("aria-pressed",String(d.v==="unknown"));
+  node.append(inp,unknown);
+ }
+ if(d.type==="void"||d.type==="leak")node.append(choices("u","Сила позыва (0–4)",[...urg.map((v,i)=>[i,i+" — "+v]),["unknown","Не оценила / не помню"]],true));
+ if(d.type==="leak"||d.type==="void"&&d.u===4){
+  node.append(choices("amount","Количество подтекания",amounts.map(v=>[v,v])),
+    choices("cause","Обстоятельства",(d.type==="void"&&d.u===4?["Позыв","Позыв и нагрузка"]:causes).map(v=>[v,v])));
+  if(d.type==="void")node.append(el("small","Если это подтекание уже отмечено здесь с позывом 4, не добавляйте второй раз."));
+ }
+ if(d.type==="void"){
+  const details=el("details");details.append(el("summary","Утренняя или ночная порция"+(d.phase?" · отмечено":"")));
+  details.append(choices("phase","Если относится ко сну",Object.entries(phases),true));
+  details.open=Boolean(d.phase);node.append(details);
+ }
+ const when=el("details");when.append(el("summary","Исправить дату и время"));
+ const inp=el("input",null,"wide");inp.type="datetime-local";inp.value=localISO(d.t);inp.setAttribute("aria-label","Дата и время события");
+ inp.addEventListener("change",()=>{const t=new Date(inp.value).getTime();if(Number.isFinite(t))d.t=t;});when.append(inp);node.append(when);
+ node.append(activate("draftErr",""),button("Сохранить запись",saveRecord,"primary wide"),
+  button("Отмена",()=>{draft=null;node.hidden=true;},"wide"));node.hidden=false;
+}
+function saveRecord(){
+ const d=draft;if(!d)return;
+ const error=msg=>{$("draftErr").textContent=msg;};
+ if(!Number.isSafeInteger(d.t)||d.t<0||d.t>Date.now()+300000)return error("Проверьте дату: событие не должно быть в будущем.");
+ if((d.type==="void"||d.type==="drink")&&d.v!=="unknown"&&!volOK(d.v))return error("Укажите целый объём от 1 до 10 000 мл или отметьте, что не удалось измерить.");
+ if(d.type==="drink"&&!d.drink)return error("Выберите напиток.");
+ if((d.type==="void"||d.type==="leak")&&d.u===null)return error("Укажите силу позыва.");
+ if((d.type==="leak"||d.type==="void"&&d.u===4)&&(!d.amount||!d.cause||d.type==="void"&&!["Позыв","Позыв и нагрузка"].includes(d.cause)))return error("Укажите количество и обстоятельства подтекания.");
+ if(d.type==="void"&&d.u!==4){d.amount="";d.cause="";}
+ rows=rows.filter(r=>r.id!==d.id);rows.push(d);draft=null;$("editor").hidden=true;commit();
+}
+function quick(type){if(draft){notice("Сначала сохраните открытую запись или нажмите «Отмена».");return;}
+ const t=Date.now();rows.push({id:uid(),type,t});commit();
+ notice("Добавлено «"+names[type]+"» в "+time(t)+". При необходимости исправьте время в истории.");
+}
+function desc(r){
+ return [names[r.type],r.drink,volOK(r.v)?r.v+" мл":r.v==="unknown"?"Объём не измерен":"",
+  r.u==="unknown"?"Сила позыва не оценена":r.u!=null?"Позыв "+r.u+"/4":"",r.amount,r.cause,r.phase?phases[r.phase]:""].filter(Boolean).join(" · ");
+}
+function groups(){
+ const group=new Map();for(const r of [...rows].sort(compare)){const date=fullDate(r.t);if(!group.has(date))group.set(date,[]);group.get(date).push(r);}return group;
+}
+function render(){
+ const list=$("list");list.replaceChildren();
+ if(!rows.length)list.append(el("div","Пока нет записей.","panel"));
+ for(const [date,items] of [...groups()].reverse()){
+  const sect=el("section",null,"panel");sect.append(el("h2",date));
+  for(const r of [...items].reverse()){
+   const line=el("div",null,"line"), label=el("div");
+   label.append(el("small",time(r.t)),el("div",desc(r)));line.append(label);
+   const edit=button("✎",()=>start(r.type,r)),del=button("×",()=>{if(confirm("Удалить эту запись?")){rows=rows.filter(x=>x.id!==r.id);commit();}});
+   edit.setAttribute("aria-label","Изменить: "+desc(r));del.setAttribute("aria-label","Удалить: "+desc(r));line.append(edit,del);sect.append(line);
+  }
+  list.append(sect);
+ }
+}
+function table(entries){
+ const body=el("tbody");
+ for(const [a,b] of entries){const row=el("tr");row.append(el("th",a),el("td",b));body.append(row);}
+ const t=el("table");t.append(body);return t;
+}
+const logHeaders=["Время","Выпито, мл","Моча, мл"];
+function logEntry(r){
+ const amount=volOK(r.v)?String(r.v):"Не измерено";
+ if(r.type==="drink")return {time:time(r.t),drink:amount,urine:"",note:r.drink};
+ if(r.type==="void"){
+  const u=r.u==="unknown"?"Позыв не оценён":r.u!=null?"Позыв "+r.u+"/4":"";
+  const phase=r.phase==="morning"?"Первая утренняя порция":r.phase==="nocturia"?"Во время основного сна":r.phase==="unclear"?"Связь со сном неясна":"";
+  return {time:time(r.t),drink:"",urine:amount,note:[u,phase,r.u===4?"Подтекание при позыве":"",r.amount,r.cause].filter(Boolean).join(" · ")};
+ }
+ return {time:time(r.t),drink:"",urine:"",note:desc(r)};
+}
+function logTable(entries){
+ const t=el("table",null,"event-table"), head=el("thead"), hr=el("tr"), body=el("tbody");
+ for(const label of logHeaders){const th=el("th",label);th.scope="col";hr.append(th);}
+ head.append(hr);t.append(head,body);
+ for(const entry of entries){
+  const row=el("tr"), at=el("th",entry.time);at.scope="row";row.append(at);
+  if(entry.drink||entry.urine){
+   for(const value of [entry.drink,entry.urine]){
+    const td=el("td",value||"—");
+    if(value&&entry.note&&((entry.drink&&value===entry.drink)||(entry.urine&&value===entry.urine)))td.append(el("small",entry.note));
+    row.append(td);
+   }
+  }else{const td=el("td",entry.note,"event-note");td.colSpan=2;row.append(td);}
+  body.append(row);
+ }
+ return t;
+}
+
+function chart(items){
+ const block=el("div",null,"chart");
+ const max=items.reduce((m,r)=>Math.max(m,r.v),1);
+ for(const r of items){const row=el("div",null,"barrow"),progress=el("progress");
+   progress.max=max;progress.value=r.v;progress.setAttribute("aria-label",r.v+" мл");
+   row.append(el("span",time(r.t)),progress,el("span",r.v+" мл"));block.append(row);}
+ return block;
+}
+function renderReport(){
+ const output=$("reportOutput");output.replaceChildren();cachedPDF=null;const version=++pdfVersion;pdfBlocks=[{kind:"title",text:"Дневник мочеиспускания"},
+  {text:"Отчёт для врача · сформирован "+stamp(Date.now())},
+  {text:"Календарные даты показывают только записанные события, не полные сутки. Дневник не устанавливает диагноз."}];
+ const periodList=periodsFor(rows);
+ for(const period of periodList.filter(p=>confirmed.has(p.id))){
+  const p=clinicalPeriod(rows,period), title="Подтверждённый период · "+stamp(period.first.t)+" — "+stamp(period.last.t);
+  const section=el("section",null,"panel");section.append(el("h2",title));
+  pdfBlocks.push({kind:"heading",text:title});
+  if(!p.valid){
+   section.append(el("p",p.reason,"sub"));pdfBlocks.push({text:p.reason});
+  }else{
+   const missing="Не рассчитано";
+   const metrics=[
+    ["Исходная порция, исключена из подсчёта",stamp(p.baseline.t)],
+    ["Начало основного сна",stamp(p.sleep.t)],
+    ["Следующая утренняя порция, включена",stamp(p.terminal.t)],
+    ["Продолжительность от первой утренней порции до следующей",p.relativeHours.toFixed(1).replace(".",",")+" ч"],
+    ["Мочеиспусканий за период (без исходной порции)",String(p.frequency)],
+    ["Из них вне ноктурии, включая конечную утреннюю порцию",p.dayFrequency??missing],
+    ["Ноктурия, эпизоды (без утренней порции)",p.nocturia??missing],
+    ["Диурез за период, мл",p.total??missing],
+    ["Ночной объём, мл (с конечной утренней порцией)",p.nVol??missing],
+    ["Индекс ночного объёма (NPi)",p.npi==null?missing:p.npi.toFixed(1).replace(".",",")+"%"],
+   ];
+   section.append(table(metrics));for(const [k,v] of metrics)pdfBlocks.push({text:k+": "+v});
+   for(const warning of p.warnings){section.append(el("p",warning,"sub"));pdfBlocks.push({text:warning});}
+  }
+  output.append(section);
+ }
+ if(!periodList.some(p=>confirmed.has(p.id)))pdfBlocks.push({text:"Полных подтверждённых периодов нет; ночные и суточные показатели не рассчитывались."});
+ for(const [date,items] of groups()){
+  const sect=el("section",null,"panel"),voids=items.filter(r=>r.type==="void"),drinks=items.filter(r=>r.type==="drink");
+  const measuredVoids=voids.filter(measured), measuredDrinks=drinks.filter(measured), leak=items.filter(r=>r.type==="leak"||r.type==="void"&&r.u===4);
+  const summary=[["Записано мочеиспусканий",voids.length],
+   ["Измеренные порции, мл",measuredVoids.length?sumVol(measuredVoids)+(measuredVoids.length!==voids.length?" (часть не измерена)":""):"—"],
+   ["Средняя порция, мл",measuredVoids.length?Math.round(sumVol(measuredVoids)/measuredVoids.length):"—"],
+   ["Минимальная / максимальная порция, мл",measuredVoids.length?measuredVoids.reduce((m,r)=>Math.min(m,r.v),Infinity)+" / "+measuredVoids.reduce((m,r)=>Math.max(m,r.v),0):"—"],
+   ["Выпито по измеренным записям, мл",measuredDrinks.length?sumVol(measuredDrinks)+(measuredDrinks.length!==drinks.length?" (часть не измерена)":""):"—"],
+   ["Мочеиспусканий с оценённым позывом 3–4",voids.filter(r=>r.u>=3).length],
+   ["Мочеиспусканий без оценки позыва",voids.filter(r=>r.u==="unknown"||r.u==null).length],
+   ["Записано подтеканий",leak.length],["Из них связано с позывом",leak.filter(r=>r.u===4||r.cause==="Позыв"||r.cause==="Позыв и нагрузка").length],
+   ["Смен прокладок",items.filter(r=>r.type==="pad").length]];
+  sect.append(el("h2",date),el("small","Календарная дата · только записанные события"),table(summary));
+  pdfBlocks.push({kind:"heading",text:date+" · записанные события"});
+  for(const [k,v] of summary)pdfBlocks.push({text:k+": "+v});
+  const entries=items.map(logEntry);
+  sect.append(el("h3","Все записи"),logTable(entries));
+  pdfBlocks.push({kind:"log",date,headers:logHeaders,entries});
+  if(measuredVoids.length){
+   sect.append(el("h3","График измеренных порций"),chart(measuredVoids));
+   const max=measuredVoids.reduce((m,r)=>Math.max(m,r.v),1);
+   pdfBlocks.push({kind:"heading",text:"График измеренных порций"});for(const r of measuredVoids)pdfBlocks.push({kind:"bar",label:time(r.t),value:r.v,max});
+  }
+  output.append(sect);
+ }
+ pdfBlocks.push({text:"Подтекание при позыве 4 в записи мочеиспускания считается одним эпизодом. Не дублируйте его отдельной записью."});
+ setTimeout(()=>{if(version!==pdfVersion)return;try{cachedPDF=diaryPDF(pdfBlocks);}catch(e){}},20);
+}
+function periodUI(){
+ const n=$("periodPanel");n.replaceChildren(el("h2","Периоды от подъёма до подъёма"),
+  el("p","Показатели сна рассчитываются только по явно подтверждённому полному периоду. Нужны два окончательных подъёма, начало сна и обе первые утренние порции.","sub"));
+ const periodList=periodsFor(rows);
+ if(!periodList.length){n.append(el("p","Двух последовательных отметок подъёма пока нет. Ниже показаны исходные записи.","sub"));return;}
+ const lab=el("label","Период для сверки");lab.htmlFor="periodSelect";
+ const s=el("select");s.id="periodSelect";s.append(new Option("Выберите период", ""));
+ for(const p of periodList)s.append(new Option(stamp(p.first.t)+" → "+stamp(p.last.t)+(confirmed.has(p.id)?" · подтверждён":""),p.id));
+ s.value=windowChoice;
+ s.addEventListener("change",()=>{windowChoice=s.value;periodUI();});
+ n.append(lab,s);
+ if(!windowChoice)return;
+ const p=periodList.find(x=>x.id===windowChoice),m=clinicalPeriod(rows,p);
+ if(!m.valid){n.append(el("p",m.reason,"form-error"));return;}
+ if(confirmed.has(p.id)){
+   n.append(button("Снять подтверждение периода",()=>{confirmed.delete(p.id);periodUI();renderReport();},"wide"));return;
+ }
+ const consent=el("label",null,"check"), c=el("input");c.type="checkbox";c.id="confirmComplete";
+ consent.append(c,el("span","Я сверила границы и все мочеиспускания за период записаны. Неизмеренные порции честно отмечены."));
+ const b=button("Подтвердить полноту периода",()=>{if(c.checked){confirmed.add(p.id);periodUI();renderReport();}},"wide");
+ b.disabled=true;c.addEventListener("change",()=>{b.disabled=!c.checked;});n.append(consent,b);
+}
+function showReport(){
+ if(!rows.length){notice("Сначала добавьте хотя бы одну запись.");return;}
+ if(draft){notice("Сначала сохраните открытую запись или закройте её.");return;}
+ periodUI();renderReport();$("app").hidden=true;$("report").hidden=false;window.scrollTo(0,0);
+}
+function downloadPDF(report){
+ const url=URL.createObjectURL(report),a=el("a");
+ a.href=url;a.download="dnevnik-mocheispuskaniya.pdf";document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+ $("pdfState").textContent="PDF сформирован. Его можно открыть из загрузок и отправить врачу.";
+}
+function makePDF(share){
+ try{
+  const blob=cachedPDF||diaryPDF(pdfBlocks);
+  const file=share&&typeof File==="function"?new File([blob],"dnevnik-mocheispuskaniya.pdf",{type:"application/pdf"}):null;
+  if(file&&navigator.canShare?.({files:[file]})&&navigator.share){
+   navigator.share({files:[file],title:"Дневник мочеиспускания"}).catch(err=>{
+    if(err?.name!=="AbortError"){downloadPDF(blob);$("pdfState").textContent="Меню отправки недоступно. PDF сохранён через загрузку.";}
+   });
+  }else downloadPDF(blob);
+ }catch(e){$("pdfState").textContent="В этом браузере не удалось создать файл. Записи не удалены; можно попробовать другой браузер или печать страницы в PDF.";}
+}
+document.querySelector("#new-event").addEventListener("click",e=>{
+ const type=e.target.closest("button")?.dataset.add;if(!Object.hasOwn(names,type))return;
+ if(draft){notice("Сначала сохраните открытую запись или нажмите «Отмена».");return;}
+ if(type==="pad"||type==="wake"||type==="sleep")quick(type);else start(type);
+});
+$("remember").addEventListener("change",e=>{
+ remember=e.target.checked;
+ if(remember){notice("");persist();if($("warning").hidden)notice("Хранение включено. PDF можно сохранить отдельно.");}
+ else{try{localStorage.removeItem(storeKey);savedVersion=0;notice("Копия в браузере удалена. Записи пока остаются в открытой вкладке.");}
+ catch(e){notice("Не удалось удалить копию из памяти браузера. Очистите данные этого сайта при необходимости.");}}
+});
+$("wipeBtn").addEventListener("click",()=>{if(!confirm("Удалить все записи дневника без восстановления?"))return;
+ rows=[];draft=null;remember=false;$("remember").checked=false;$("editor").hidden=true;
+ try{localStorage.removeItem(storeKey);savedVersion=0;}catch(e){notice("Не удалось удалить копию из памяти браузера. Очистите данные этого сайта.");}
+ commit();
+});
+$("reportBtn").addEventListener("click",showReport);
+$("backBtn").addEventListener("click",()=>{$("report").hidden=true;$("app").hidden=false;window.scrollTo(0,0);});
+$("savePdf").addEventListener("click",()=>makePDF(false));$("sharePdf").addEventListener("click",()=>makePDF(true));
+window.addEventListener("storage",e=>{if(e.key===storeKey)notice("Дневник изменился в другой вкладке. Сверьте данные перед продолжением.");});
+restore();render();
+</script></body></html>
