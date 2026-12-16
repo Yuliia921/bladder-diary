@@ -1,5 +1,30 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KIq0Sb/OHF93v8WMiL4ju2fspUs5rCkZgBCc5T9CwI8='; style-src 'unsafe-inline'; connect-src 'none'; img-src data: blob:; form-action 'none'; object-src 'none'; base-uri 'none'"><title>Лаванда</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f0fa;color:#49345f;font:16px system-ui,sans-serif}main{max-width:650px;margin:auto;padding:16px}h1{font-size:25px;margin:8px 0}h2{font-size:19px}small{color:#695a79}button,input,select{font:inherit;border:1px solid #cbbbdc;border-radius:12px;padding:12px;background:white;color:#49345f;min-width:0}button{cursor:pointer;min-height:48px}button:focus-visible{outline:3px solid #77549d}.primary,.chosen{background:#77549d;color:white;border-color:#77549d}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.vol{grid-template-columns:repeat(3,minmax(0,1fr))}.panel{background:white;border-radius:18px;padding:15px;margin:12px 0}.wide{width:100%;margin:5px 0}.line{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid #eee5f4;padding:9px 0}.line span{overflow-wrap:anywhere}.line button{padding:6px;min-height:40px}label{display:block;margin:12px 0 5px}input,select{max-width:100%}table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:5px;border:1px solid #ddd;text-align:left;overflow-wrap:anywhere}svg{max-width:100%;height:auto}@media print{body{background:white;color:black}main{max-width:none;padding:0}#app{display:none}#report:not([hidden]){display:block!important}#report button{display:none}tr{break-inside:avoid}h2{break-after:avoid}@page{margin:12mm}}
 [hidden]{display:none!important}.sub{font-size:.91rem;color:#695a79;margin:.5rem 0}.warning{padding:.6rem .75rem;background:#fff8da;color:#56421b;border-radius:12px;margin:10px 0;font-size:.9rem}.label{margin:12px 0 5px;font-weight:650}.check{display:flex;gap:8px;align-items:flex-start}.check input{width:1.15rem;height:1.15rem;margin:.19rem 0 0;flex:0 0 auto;accent-color:#77549d}input,button,select{max-width:100%}input{width:100%}button[disabled]{opacity:.55;cursor:not-allowed}.line{justify-content:initial}.line>div{flex:1;min-width:0;overflow-wrap:anywhere}.line button{flex:none;width:2.55rem}.form-error{color:#7d263b;font-weight:650;font-size:.92rem}.form-error:empty{display:none}summary{cursor:pointer;margin:.45rem 0;min-height:1.5rem}.barrow{display:grid;grid-template-columns:3.5rem 1fr minmax(4rem,auto);align-items:center;gap:.45rem;font-size:.85rem;margin:.23rem 0}.barrow progress{width:100%;accent-color:#77549d}.privacy small{line-height:1.4}.panel table{margin:.7rem 0}.panel th{width:41%;font-weight:600}select{width:100%}.panel .event-table{table-layout:fixed;width:100%;border-collapse:collapse}.panel .event-table th,.event-table td{padding:.48rem .38rem;text-align:left;vertical-align:top}.panel .event-table th{width:auto}.panel .event-table th:first-child{width:23%;white-space:nowrap}.event-table thead{background:#ede3f7;color:#442f60}.event-table tbody tr:nth-child(even){background:#f8f4fc}.event-table td{overflow-wrap:anywhere}.event-table td small{display:block;margin:.15rem 0 0;color:#655476;line-height:1.3}.event-table .event-note{color:#655476}.event-table tr{break-inside:avoid}@media print{.report-actions{display:none}}
+
+/* GYN.PRO · Лаванда. Visual-only overlay; storage/report/script unchanged. */
+:root{
+ --lav-bg:#F7F5FA;
+ --lav-primary:#514367;
+ --lav-soft-accent:#81728F;
+ --lav-tint:#EDE7F4;
+ --lav-surface:#FFFFFF;
+ --lav-border:#E9E5EF;
+ --lav-ink:#292633;
+}
+body{background:var(--lav-bg);color:var(--lav-ink)}
+h1,h2,.sub,strong{color:var(--lav-primary)}
+small,.event-table .event-note,.event-table td small{color:var(--lav-primary)}
+button,input,select{background:var(--lav-surface);color:var(--lav-ink);border-color:var(--lav-soft-accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--lav-primary);outline-offset:2px}
+.primary,.chosen{background:var(--lav-primary);color:var(--lav-surface);border-color:var(--lav-primary)}
+.panel{background:var(--lav-surface);box-shadow:inset 0 0 0 1px var(--lav-border)}
+.privacy{background:var(--lav-tint)}
+.line,td,th{border-color:var(--lav-border)}
+.check input,.barrow progress{accent-color:var(--lav-primary)}
+.event-table thead{background:var(--lav-tint);color:var(--lav-primary)}
+.event-table tbody tr:nth-child(even){background:var(--lav-bg)}
+@media print{body{background:#FFF;color:#000}.panel{box-shadow:none}}
+
 </style></head><body><main>
 <section id="app">
  <small>Личный дневник · без ФИО</small><h1>Лаванда</h1><p class="sub"><strong>Дневник мочеиспускания</strong></p>
